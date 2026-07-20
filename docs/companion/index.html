@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberline Companion: the concepts behind the bootcamp</title>
+<style>
+/* ============================================================================
+   Emberline Companion: editorial field-guide
+   Charred paper + ember accents; serif body, humanist display; zero JS,
+   works from file://, light/dark via prefers-color-scheme. Wide content
+   scrolls inside its own container; the page never scrolls sideways.
+   ========================================================================== */
+
+:root {
+  --paper:      #faf6ef;
+  --paper-deep: #f3ecdf;
+  --ink:        #241d17;
+  --ink-soft:   #5c5248;
+  --line:       #d9cfbf;
+  --accent:     #b3400f;   /* ember */
+  --accent-soft:#b3400f22;
+  --accent-2:   #0f6f66;   /* pine / safe route */
+  --accent-2-soft:#0f6f6620;
+  --code-bg:    #efe7d8;
+  --card:       #fffdf8;
+  --ghost:      #e7dcc8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper:      #171310;
+    --paper-deep: #1f1a15;
+    --ink:        #ece4d8;
+    --ink-soft:   #a89c8d;
+    --line:       #3a322a;
+    --accent:     #f07235;   /* embers glow at night */
+    --accent-soft:#f0723526;
+    --accent-2:   #3fbdae;
+    --accent-2-soft:#3fbdae22;
+    --code-bg:    #241e18;
+    --card:       #1d1813;
+    --ghost:      #2a231c;
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  background-image: radial-gradient(ellipse 90% 40% at 50% -5%, var(--accent-soft), transparent 70%);
+  background-repeat: no-repeat;
+  color: var(--ink);
+  font-family: "Charter", "Iowan Old Style", "Palatino Linotype", "Palatino", "Georgia", serif;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+/* --- type ------------------------------------------------------------------ */
+
+h1, h2, h3, nav, .kbd, figcaption, th {
+  font-family: "Avenir Next", "Avenir", "Futura", "Gill Sans", "Segoe UI", "Trebuchet MS", sans-serif;
+}
+code, pre, .mono {
+  font-family: "SF Mono", "Menlo", "Cascadia Code", "JetBrains Mono", ui-monospace, "Consolas", monospace;
+  font-size: 0.92em;
+}
+
+h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+h2 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); font-weight: 700; letter-spacing: -0.01em; margin: 0 0 1rem; }
+h3 { font-size: 1.17rem; font-weight: 600; margin: 2.2rem 0 0.6rem; }
+p  { margin: 0.8rem 0; }
+
+a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2.5px; }
+nav a, h3 a { text-decoration: none; }
+
+::selection { background: var(--accent-soft); }
+
+/* --- masthead -------------------------------------------------------------- */
+
+.masthead {
+  max-width: 62rem; margin: 0 auto; padding: 3.5rem 1.5rem 1.2rem;
+}
+.masthead .kicker {
+  font-family: "Avenir Next", "Avenir", "Futura", "Segoe UI", sans-serif;
+  font-size: 0.8rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--accent); margin: 0 0 0.4rem;
+}
+.masthead p.sub { color: var(--ink-soft); max-width: 46rem; margin-top: 0.9rem; }
+.ridge { display: block; width: 100%; height: 46px; margin-top: 1.6rem; color: var(--line); }
+.ridge .front { color: var(--accent); }
+
+/* --- toc ------------------------------------------------------------------- */
+
+nav.toc {
+  position: sticky; top: 0; z-index: 10;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(6px);
+  border-block: 1px solid var(--line);
+}
+nav.toc ol {
+  max-width: 62rem; margin: 0 auto; padding: 0.55rem 1.5rem;
+  list-style: none; display: flex; flex-wrap: wrap; gap: 0.2rem 1.3rem;
+  counter-reset: toc;
+}
+nav.toc li { counter-increment: toc; }
+nav.toc a {
+  color: var(--ink-soft); font-size: 0.86rem; font-weight: 600;
+}
+nav.toc a::before {
+  content: counter(toc) " ";
+  color: var(--accent); font-weight: 700; margin-right: 0.15em;
+}
+nav.toc a:hover { color: var(--ink); }
+
+/* --- sections -------------------------------------------------------------- */
+
+main { max-width: 62rem; margin: 0 auto; padding: 0 1.5rem 5rem; counter-reset: sec; }
+
+main > section {
+  counter-increment: sec;
+  position: relative;
+  border-top: 1px solid var(--line);
+  margin-top: 4.2rem; padding-top: 2.6rem;
+}
+main > section:first-of-type { border-top: 0; margin-top: 2.2rem; }
+main > section > h2::before {
+  content: counter(sec, decimal-leading-zero);
+  position: absolute; top: 1.1rem; right: 0;
+  font-size: clamp(3.4rem, 9vw, 6rem); font-weight: 800; line-height: 1;
+  color: var(--ghost); letter-spacing: -0.04em;
+  pointer-events: none; user-select: none;
+}
+main > section > h2 { max-width: calc(100% - 5.5rem); }
+
+[id] { scroll-margin-top: 4.2rem; }
+
+h3 { color: var(--ink); }
+main h3::after {
+  content: ""; display: block; width: 2.2rem; height: 3px;
+  background: var(--accent); margin-top: 0.35rem; border-radius: 2px;
+}
+
+.lead { font-size: 1.16rem; color: var(--ink-soft); }
+
+/* --- prose furniture -------------------------------------------------------- */
+
+blockquote {
+  margin: 1.2rem 0; padding: 0.2rem 0 0.2rem 1.1rem;
+  border-left: 3px solid var(--accent);
+  color: var(--ink); font-style: italic;
+}
+blockquote code { font-style: normal; }
+
+.callout, .callout-warn {
+  margin: 1.3rem 0; padding: 0.9rem 1.1rem;
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+  border-left: 4px solid var(--accent-2);
+  box-shadow: 0 1px 0 var(--line);
+}
+.callout-warn { border-left-color: var(--accent); background: linear-gradient(90deg, var(--accent-soft), var(--card) 30%); }
+.callout > :first-child, .callout-warn > :first-child { margin-top: 0; }
+.callout > :last-child, .callout-warn > :last-child { margin-bottom: 0; }
+
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 1rem 1.2rem; margin: 1.2rem 0;
+}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 44rem) { .grid-2 { grid-template-columns: 1fr; } }
+
+.kbd {
+  display: inline-block; padding: 0.05em 0.5em; margin: 0 0.08em;
+  font-size: 0.82em; font-weight: 600;
+  background: var(--code-bg); border: 1px solid var(--line); border-bottom-width: 2px;
+  border-radius: 5px; white-space: nowrap;
+}
+
+/* --- code ------------------------------------------------------------------- */
+
+pre {
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px;
+  padding: 0.85rem 1rem; overflow-x: auto; line-height: 1.5;
+}
+:not(pre) > code {
+  background: var(--code-bg); border: 1px solid var(--line);
+  border-radius: 4px; padding: 0.06em 0.32em;
+}
+
+/* --- tables (wide things scroll inside, never the page) ---------------------- */
+
+.table-wrap { overflow-x: auto; margin: 1.3rem 0; border: 1px solid var(--line); border-radius: 8px; }
+.table-wrap table { border-collapse: collapse; width: 100%; min-width: 40rem; }
+.table-wrap th, .table-wrap td {
+  text-align: left; vertical-align: top;
+  padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line);
+  font-size: 0.95rem;
+}
+.table-wrap th {
+  font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-soft); background: var(--paper-deep);
+}
+.table-wrap tr:last-child td { border-bottom: 0; }
+.table-wrap tbody tr:hover td { background: var(--accent-soft); }
+
+/* --- diagrams ---------------------------------------------------------------- */
+
+figure.diagram {
+  margin: 1.6rem 0; padding: 1.1rem 1.1rem 0.8rem;
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  overflow-x: auto;
+}
+figure.diagram svg { display: block; margin: 0 auto; max-width: 100%; height: auto; min-width: 26rem; }
+figure.diagram figcaption {
+  margin-top: 0.7rem; font-size: 0.85rem; color: var(--ink-soft);
+  border-top: 1px dashed var(--line); padding-top: 0.55rem;
+}
+
+/* --- footer ------------------------------------------------------------------ */
+
+footer.colophon {
+  border-top: 1px solid var(--line);
+  max-width: 62rem; margin: 0 auto; padding: 1.4rem 1.5rem 3rem;
+  color: var(--ink-soft); font-size: 0.88rem;
+}
+
+/* --- print: the trail is printable ------------------------------------------- */
+
+@media print {
+  nav.toc { position: static; }
+  body { background: none; font-size: 10.5pt; }
+  main > section { break-inside: avoid-page; }
+  figure.diagram, .table-wrap, pre { overflow: visible; border-color: #999; }
+  a { color: inherit; }
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <p class="kicker">Emberline Bootcamp · Companion</p>
+  <h1>The concepts behind the weekend</h1>
+  <p class="sub">This is reference material, so read it however you like. The milestone briefs link
+  here when a concept needs more room than a brief allows. Follow the links as they come up, or read
+  it straight through with coffee. All of it outlives the weekend. I wrote it for the repos you'll
+  work on after this one.</p>
+  <svg class="ridge" viewBox="0 0 1200 46" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 40 L80 36 L140 24 L210 34 L300 16 L370 30 L450 22 L540 34 L620 12 L700 28 L790 20 L880 32 L950 18 L1030 30 L1110 24 L1200 36"
+          fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <path class="front" d="M0 44 L90 41 L160 32 L240 39 L330 26 L410 36 L500 30 L590 39 L670 22 L760 34 L850 28 L940 38 L1020 27 L1100 36 L1200 41"
+          fill="none" stroke="currentColor" stroke-width="2"/>
+  </svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <ol>
+    <li><a href="#why-prds">Why PRDs</a></li>
+    <li><a href="#scrum-and-orgs">Scrum &amp; orgs</a></li>
+    <li><a href="#git-internals">Git internals</a></li>
+    <li><a href="#research-workspace">Research workspace</a></li>
+    <li><a href="#ai-development">AI development, 2026</a></li>
+    <li><a href="#principles-index">Principles index</a></li>
+    <li><a href="#slurm-appendix">SLURM appendix</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="why-prds">
+  <h2>Why PRDs</h2>
+
+  <p class="lead">A PRD (a product requirements document) is the registered analysis plan of software work. It says what you'll build, what you're deliberately leaving out, and how you'll know it worked, all written down before you touch the code. You already do a version of this in research. You fix your hypothesis, method, and success criteria before you run the experiment, so the result means something and you can't fool yourself after the fact. A PRD points that same discipline at a refactor.</p>
+
+  <p>The reason to write one gets sharper when an AI does the typing. A model produces plans that read fluently, sound confident, and are wrong in ways you can't catch at a glance. Leave it to fill the gaps and it takes architectural shortcuts. It builds a structure that looks reasonable but quietly abandons the working pipeline behind your published numbers. It lets scope drift, folding "while we're in here" work into a weekend that was already full. A PRD catches all of that on one page, before any of it becomes code, by forcing confident prose into claims a reviewer can check.</p>
+
+  <p>The anatomy is small, and each part earns its place:</p>
+  <ul>
+    <li><strong>Goals:</strong> what "done" looks like, each phrased so that a test or a command could fail it.</li>
+    <li><strong>Non-goals:</strong> what you're explicitly leaving alone, so scope can't creep in as a bullet point.</li>
+    <li><strong>Target architecture:</strong> the shape you're moving toward, concrete enough to disagree with.</li>
+    <li><strong>Milestones:</strong> the ordered steps, each landing something reviewable.</li>
+    <li><strong>Verification plan:</strong> how you prove each goal was met instead of just asserting it.</li>
+    <li><strong>Risks:</strong> what could break the science, and the ordering or check that prevents it.</li>
+  </ul>
+
+  <p>Here's what those sentences look like when they're doing their job, drawn from the PRD this bootcamp has you write. A goal is testable when a machine could tell you it failed:</p>
+  <blockquote>from a fresh checkout, the notebook runs top to bottom and prints computed-vs-published deltas of zero for every Table 2 and Fig 4–5 number.</blockquote>
+
+  <div class="callout-warn">
+    <p>Now contrast a goal that only sounds like one: "refactor the analysis codebase to be robust, clean, and maintainable." No reviewer can check "robust." No test can fail "clean." A goal you can't verify is one the executor, human or model, gets to reinterpret however is easiest.</p>
+  </div>
+
+  <p>A non-goal fences the work in by naming what stays untouched:</p>
+  <blockquote>No changes to <code>pyrosim</code>. It's the upstream package; I use its interfaces, I don't edit it.</blockquote>
+
+  <p>And a gate turns verification into a hard stop rather than a hope:</p>
+  <blockquote>The suite is the license to refactor. If it's green after a change, the change was safe. If it's red, I broke a number and I stop.</blockquote>
+
+  <h3 id="reading-ai-plans">Reading an AI-drafted plan critically</h3>
+
+  <p>You'll be reading a plan a model wrote far more often than writing one from a blank page. Read it the way a referee reads a methods section. Assume it's wrong until each claim survives a specific question.</p>
+
+  <ul>
+    <li><strong>The checkable-goal test.</strong> For every goal, ask: what command or test fails if this isn't met? If the honest answer is "nothing," you've written a mood. Rewrite it until something could fail it, or cut it.</li>
+    <li><strong>The unstated-assumption hunt.</strong> Find the load-bearing thing the plan takes for granted and never says out loud: which files are the real pipeline, which numbers are ground truth, whether some step is safe to skip. A plan built on a wrong assumption executes it fluently and reproduces the wrong answer. The most dangerous line is the one it never wrote down.</li>
+    <li><strong>The where's-the-verification question.</strong> If a plan says what it'll change but not how it'll prove nothing broke, it's half a plan. "The simulation is deterministic, so results will match" doesn't count. Determinism of the simulator says nothing about whether your analysis still computes the same answer after you move it.</li>
+    <li><strong>Commit your critique before the model critiques itself.</strong> Write your objections down first. Ask the model to review its own plan before you've formed a view and its confident self-assessment becomes your anchor. Then you approve on its vibes instead of your judgment. Milestone 1's critique exercise makes you do exactly this: mark up a flawed plan by hand, in writing, before anything else touches it.</li>
+  </ul>
+
+  <p><strong>One more habit: make the model use plain names in anything you have to read.</strong> Left alone, a model invents compact labels for everything it touches. Findings become A1 and A2, bugs become D and E, defects get numbered codes. That shorthand is real bookkeeping for the model. It keeps long jobs organized, and it costs you nothing while it stays inside the model's own notes and plans.</p>
+
+  <p>It stops being harmless the moment it lands in a document meant for you. A line that says "this fixes D" leaves you decoding. "This adds the missing routes flag" you can act on. So ask for concrete descriptions in anything human-facing, and don't let the alphabet soup rattle you when it shows up. It's a habit of the tool, and you're allowed to tolerate it in the model's scratch work while banning it from yours.</p>
+
+  <p>This happened during this bootcamp's own build. Zakir caught the model labeling the repo's bugs with letter codes inside these very learning texts, and had every one rewritten in plain language. The correction is in the build log you'll read at the retro. One nuance from that exchange: once you trust your own review habits, letting the model keep its shorthand in its own files does speed things up. Starting out, plain names everywhere are worth the extra words.</p>
+</section>
+<section id="scrum-and-orgs">
+  <h2>Scrum and how software orgs work</h2>
+
+  <p class="lead">A lot of the vocabulary in this bootcamp (backlog, ticket, sprint, retro) comes from how software teams organize work. You're working solo, so you get the useful half and skip the theater. Below is that vocabulary mapped to the actual files in this repo, then a short field guide to the kind of organization the words came from. The same reasoning that runs a good engineering team is the reasoning behind this weekend's rules.</p>
+
+  <h3 id="scrum-vocabulary">The vocabulary, mapped to this repo</h3>
+
+  <p>Scrum is a framework for delivering work in small, reviewable increments. This repo borrows the shape and skips the shrine. No standups, no burndown charts, no ceremony for its own sake. I kept the parts that carry information and dropped the rest.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Term</th><th>What it means</th><th>Where it lives here</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Backlog</td><td>The ordered list of everything to be done, in one place, so "what's next" is never a guess.</td><td><code>docs/BACKLOG.md</code>: tickets EB-01 through EB-15, worked top to bottom.</td></tr>
+        <tr><td>Ticket</td><td>One reviewable unit of work, small enough to finish and check.</td><td>Each <code>EB-NN</code> entry.</td></tr>
+        <tr><td>Acceptance criteria</td><td>The specific conditions that make a ticket done, spelled out concretely enough to check.</td><td>The checkbox list under each ticket.</td></tr>
+        <tr><td>Definition of done</td><td>The bar every ticket clears before it counts, set once for all of them.</td><td>From EB-05 on: suite green + PR merged + review passed.</td></tr>
+        <tr><td>Sprint</td><td>A batch of tickets pursued toward one goal.</td><td>Each milestone (M0–M7) groups its tickets.</td></tr>
+        <tr><td>Retro</td><td>The look-back that turns a finished batch into lessons.</td><td>EB-13: what worked, what was hard, what transfers.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>The distinction worth internalizing: <strong>acceptance criteria</strong> are per-ticket ("this specific thing is done"); the <strong>definition of done</strong> is the standing bar every ticket meets regardless ("and the suite is green, and it was reviewed, and it merged"). One is the task; the other is the quality floor you refuse to drop below to move faster.</p>
+
+  <h3 id="org-chart">Who does what in a software organization</h3>
+
+  <p>You've never worked inside a software org, so here's the shape of one, without the jargon.</p>
+
+  <p>A <strong>product manager (PM)</strong> owns the <em>what</em> and the <em>why</em>, and leaves the <em>how</em> to the engineers. They decide which problem is worth solving next and write it down clearly enough that everyone agrees what "done" means. A good PM doesn't write the code. They make sure the right code gets written.</p>
+
+  <p>Engineers sit on a ladder of autonomy, and the rungs are about how much ambiguity a person can be handed:</p>
+  <ul>
+    <li>A <strong>junior engineer</strong> executes a well-specified task well. Hand them a scoped ticket with clear acceptance criteria and the work is good; hand them an ambiguous problem and they flounder. Their work is reviewed closely.</li>
+    <li>A <strong>senior engineer</strong> takes an ambiguous problem and returns a correct, well-structured solution. They scope their own work, anticipate the edge cases, and catch most of their own mistakes before anyone else sees them.</li>
+    <li>A <strong>staff engineer</strong> works across projects, and their main output is <em>other people's better decisions</em>: the review comment that stops a bad merge, the design note that saves a team a month in the wrong direction. The scoreboard is the quality of what happens around them. The code they personally ship barely registers on it.</li>
+  </ul>
+
+  <p><strong>Code-review culture</strong> ties this together: no change merges without another person reading the actual diff and leaving substantive comments. The gate is the institution's memory of a hard fact. The author of a change is the person least able to see its flaw, and a second reader catches what you can't see in your own work.</p>
+
+  <h3 id="model-ladder">The model ladder: your seat above it</h3>
+
+  <p>That same ladder maps onto the models you drive, which is the single most useful frame for working with them:</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Model</th><th>Plays the part of</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Sonnet</td><td>Junior developer</td></tr>
+        <tr><td>Opus</td><td>Senior engineer</td></tr>
+        <tr><td>Fable</td><td>Staff engineer</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>The rule that makes it useful: <strong>you always sit one level above your model.</strong> Pick your rung, then take the seat above it. Over Sonnet you're the senior reviewing a junior. Scope tightly, specify each task, read every line. Over Opus you orchestrate like the staff engineer directing a senior. Hand over whole problems, but review the diff and interrogate the decisions. Over Fable you direct like the PM. Own the <em>what</em> and the <em>why</em>, delegate the <em>how</em>, and audit the outcome against the goal instead of narrating each step.</p>
+
+  <p>The consequence is practical. The stronger the model, the more you delegate, and the more your job becomes the PM's: deciding what's worth doing and confirming it got done. What you audit rises with the rung, from lines of code at the bottom, to design decisions in the middle, to outcomes against the goal at the top.</p>
+
+  <div class="callout">
+    <p>One nuance, so the frame doesn't mislead you. A <em>scripted role</em> is a prompt choice. This bootcamp's tutor is told to act as your PM and staff engineer, and you can instruct any model to play any part. The ladder tracks something else: <em>raw capability</em>, and therefore how closely the output needs auditing. A junior told to "act senior" still produces junior work. The costume is set by the prompt; the review burden is set by the model.</p>
+  </div>
+
+  <h3 id="human-gates">Why the human gates exist</h3>
+
+  <p>Senior and staff engineers institutionalize two gates: <strong>review before merge</strong> (nothing lands until a second party has read it) and <strong>audit before autonomy</strong> (you understand a foundation before you let anything build on it unattended). Both gates come from the same fact behind code review: whoever produced a change is the worst-placed to spot what's wrong with it. That's why they're worth the friction they cost.</p>
+
+  <p>That's the reasoning behind this bootcamp's human-in-the-loop rules. The tutor hands you commands instead of running them. Where a number matters, you run the load-bearing command in your own terminal and read the full output yourself, rather than trusting a collapsed summary the tool read for you. You audit the foundational code before you grant the AI more rope. In research the cost of a plausible-but-wrong number is high and quiet. It can travel all the way into a paper before anyone notices. So speed is the cheap thing to chase, and keeping the human in the loop is the expensive thing worth protecting.</p>
+</section>
+<!-- build/notes/companion-drafts/section3-git-internals.html : companion §3 draft fragment -->
+<section id="git-internals">
+  <h2>Git internals, drawn properly</h2>
+
+  <p class="lead">Git looks like a timeline. Under the surface it's a graph, and once you see that, most of what feels arbitrary stops being arbitrary. Why commits get new IDs when you rebase, what HEAD actually is, why a branch is so cheap to throw away: all of it falls out of one fact. A commit is a snapshot that permanently records the commit it was built on. Get the graph and the commands stop being incantations.</p>
+
+  <h3 id="commit-dag">Commits are snapshots with parents</h3>
+
+  <p>A commit is an immutable snapshot of your whole project at one moment, plus a pointer to its parent, the commit that came before it. It's named by a hash of its contents, so changing anything about it (a file, the message, the parent it points at) produces a different hash and therefore a different commit. You never edit a commit. You only ever make a new one.</p>
+
+  <p>The arrows point from each commit back to its parent, never forward to its children. The storage itself works that way. A commit knows the parent it was built on, because that parent already existed when the commit was written. It can't know its children, who don't exist yet. So you read history backwards: start at a tip and follow parents down to the root. When one commit has two children (the fork on the right), two commits were each built on the same parent, and a branch begins.</p>
+
+  <figure class="diagram">
+    <svg viewBox="0 0 440 200" role="img" aria-labelledby="dag-title" font-family="inherit">
+      <title id="dag-title">A linear chain of commits that forks into two children</title>
+      <defs>
+        <marker id="dag-arrow" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M0,0 L8,4.5 L0,9 Z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <line x1="140" y1="100" x2="83" y2="100" stroke="currentColor" stroke-width="1.5" marker-end="url(#dag-arrow)"/>
+      <line x1="240" y1="100" x2="183" y2="100" stroke="currentColor" stroke-width="1.5" marker-end="url(#dag-arrow)"/>
+      <line x1="351" y1="63" x2="281" y2="92" stroke="currentColor" stroke-width="1.5" marker-end="url(#dag-arrow)"/>
+      <line x1="351" y1="137" x2="281" y2="108" stroke="currentColor" stroke-width="1.5" marker-end="url(#dag-arrow)"/>
+      <circle cx="60" cy="100" r="20" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="60" y="104" text-anchor="middle" font-size="13" fill="currentColor">c1</text>
+      <circle cx="160" cy="100" r="20" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="160" y="104" text-anchor="middle" font-size="13" fill="currentColor">c2</text>
+      <circle cx="260" cy="100" r="20" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="260" y="104" text-anchor="middle" font-size="13" fill="currentColor">c3</text>
+      <circle cx="370" cy="55" r="20" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="370" y="59" text-anchor="middle" font-size="13" fill="currentColor">c4</text>
+      <circle cx="370" cy="145" r="20" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="370" y="149" text-anchor="middle" font-size="13" fill="currentColor">c5</text>
+    </svg>
+    <figcaption>Each commit records its parent, so arrows point backward, from a commit to the one it was built on. c4 and c5 both descend from c3: the start of a fork.</figcaption>
+  </figure>
+
+  <h3 id="branch-pointer">A branch is a movable pointer</h3>
+
+  <p>A branch is a single movable pointer to one commit, literally a small file holding a 40-character hash. It doesn't copy your files, and it doesn't contain any commits. That's why creating a branch is instant and free, and why deleting one loses nothing: the commits it pointed at stay reachable from any other branch or tag that leads to them. Delete the branch and you've thrown away a label while the work behind it sits untouched.</p>
+
+  <p>When you commit, the branch you're on moves: the new commit takes the current tip as its parent, and the pointer slides forward onto it. The commits never move; the label does. Two labels can sit on the two tips of a fork (top), and one label lands somewhere new after every commit you make on it (bottom).</p>
+
+  <figure class="diagram">
+    <svg viewBox="0 0 480 320" role="img" aria-labelledby="bp-title" font-family="inherit">
+      <title id="bp-title">Branch labels pointing at commit tips, and a label moving after a new commit</title>
+      <defs>
+        <marker id="bp-arrow" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M0,0 L8,4.5 L0,9 Z" fill="currentColor"/>
+        </marker>
+        <marker id="bp-arrow-accent" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M0,0 L8,4.5 L0,9 Z" style="fill:var(--accent)"/>
+        </marker>
+      </defs>
+
+      <text x="20" y="28" font-size="12" fill="currentColor" fill-opacity="0.75">Two branches point at two tips of one fork</text>
+      <line x1="130" y1="80" x2="83" y2="80" stroke="currentColor" stroke-width="1.5" marker-end="url(#bp-arrow)"/>
+      <line x1="231" y1="52" x2="172" y2="73" stroke="currentColor" stroke-width="1.5" marker-end="url(#bp-arrow)"/>
+      <line x1="231" y1="108" x2="172" y2="87" stroke="currentColor" stroke-width="1.5" marker-end="url(#bp-arrow)"/>
+      <circle cx="60" cy="80" r="20" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="60" y="84" text-anchor="middle" font-size="13" fill="currentColor">c1</text>
+      <circle cx="150" cy="80" r="20" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="150" y="84" text-anchor="middle" font-size="13" fill="currentColor">c2</text>
+      <circle cx="250" cy="45" r="20" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="250" y="49" text-anchor="middle" font-size="13" fill="currentColor">c3</text>
+      <circle cx="250" cy="115" r="20" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="250" y="119" text-anchor="middle" font-size="13" fill="currentColor">c4</text>
+      <line x1="300" y1="45" x2="273" y2="45" style="stroke:var(--accent)" stroke-width="1.5" marker-end="url(#bp-arrow-accent)"/>
+      <rect x="300" y="33" width="56" height="24" rx="6" fill="none" style="stroke:var(--accent)" stroke-width="1.5"/>
+      <text x="328" y="49" text-anchor="middle" font-size="12" style="fill:var(--accent)">main</text>
+      <line x1="300" y1="115" x2="273" y2="115" style="stroke:var(--accent)" stroke-width="1.5" marker-end="url(#bp-arrow-accent)"/>
+      <rect x="300" y="103" width="72" height="24" rx="6" fill="none" style="stroke:var(--accent)" stroke-width="1.5"/>
+      <text x="336" y="119" text-anchor="middle" font-size="12" style="fill:var(--accent)">feature</text>
+
+      <line x1="20" y1="152" x2="460" y2="152" stroke="currentColor" stroke-width="1" stroke-opacity="0.2"/>
+
+      <text x="20" y="182" font-size="12" fill="currentColor" fill-opacity="0.75">Commit once more, and the label slides to the new tip</text>
+      <line x1="140" y1="235" x2="83" y2="235" stroke="currentColor" stroke-width="1.5" marker-end="url(#bp-arrow)"/>
+      <line x1="240" y1="235" x2="183" y2="235" stroke="currentColor" stroke-width="1.5" marker-end="url(#bp-arrow)"/>
+      <circle cx="60" cy="235" r="20" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="60" y="239" text-anchor="middle" font-size="13" fill="currentColor">c5</text>
+      <circle cx="160" cy="235" r="20" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="160" y="239" text-anchor="middle" font-size="13" fill="currentColor">c6</text>
+      <circle cx="260" cy="235" r="20" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="260" y="239" text-anchor="middle" font-size="13" fill="currentColor">c7</text>
+      <rect x="130" y="272" width="56" height="22" rx="6" fill="none" style="stroke:var(--accent)" stroke-width="1.3" stroke-dasharray="4 3" stroke-opacity="0.55"/>
+      <text x="158" y="287" text-anchor="middle" font-size="11" style="fill:var(--accent)" fill-opacity="0.6">was here</text>
+      <path d="M188,278 C240,268 280,258 300,247" fill="none" style="stroke:var(--accent)" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#bp-arrow-accent)"/>
+      <line x1="298" y1="235" x2="283" y2="235" style="stroke:var(--accent)" stroke-width="1.5" marker-end="url(#bp-arrow-accent)"/>
+      <rect x="298" y="223" width="56" height="24" rx="6" fill="none" style="stroke:var(--accent)" stroke-width="1.5"/>
+      <text x="326" y="239" text-anchor="middle" font-size="12" style="fill:var(--accent)">main</text>
+    </svg>
+    <figcaption>A branch is a movable label pinned to a commit; committing slides it forward to the new tip. Cheap to create, cheap to throw away.</figcaption>
+  </figure>
+
+  <h3 id="what-is-head">HEAD is where you are</h3>
+
+  <p>HEAD is git's answer to "where am I right now?" Normally it doesn't point at a commit directly. It points at a branch, and that branch points at a commit. Two hops. That indirection is what makes committing move a branch: git follows HEAD to the branch, writes the commit, and updates that branch pointer to the new tip.</p>
+
+  <p><em>Detached HEAD</em> means HEAD points straight at a commit, with no branch in the middle (bottom). The name sounds scarier than the state. You land there by checking out a specific commit to look around, and git is only telling you that new commits made here belong to no branch. Look all you like. Just start a branch first (<code>git switch -c name</code>) before making commits you want to keep, or they become as hard to find as any other unreferenced commit.</p>
+
+  <figure class="diagram">
+    <svg viewBox="0 0 460 340" role="img" aria-labelledby="head-title" font-family="inherit">
+      <title id="head-title">HEAD pointing at a branch that points at a commit, and a detached HEAD on a commit directly</title>
+      <defs>
+        <marker id="head-arrow" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M0,0 L8,4.5 L0,9 Z" fill="currentColor"/>
+        </marker>
+        <marker id="head-arrow-accent" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M0,0 L8,4.5 L0,9 Z" style="fill:var(--accent)"/>
+        </marker>
+        <marker id="head-arrow-a2" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M0,0 L8,4.5 L0,9 Z" style="fill:var(--accent-2)"/>
+        </marker>
+      </defs>
+
+      <text x="20" y="28" font-size="12" fill="currentColor" fill-opacity="0.75">Attached: HEAD names a branch, the branch names a commit</text>
+      <line x1="150" y1="60" x2="93" y2="60" stroke="currentColor" stroke-width="1.5" marker-end="url(#head-arrow)"/>
+      <line x1="250" y1="60" x2="193" y2="60" stroke="currentColor" stroke-width="1.5" marker-end="url(#head-arrow)"/>
+      <circle cx="70" cy="60" r="20" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="70" y="64" text-anchor="middle" font-size="13" fill="currentColor">c1</text>
+      <circle cx="170" cy="60" r="20" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="170" y="64" text-anchor="middle" font-size="13" fill="currentColor">c2</text>
+      <circle cx="270" cy="60" r="20" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="270" y="64" text-anchor="middle" font-size="13" fill="currentColor">c3</text>
+      <line x1="270" y1="100" x2="270" y2="83" style="stroke:var(--accent)" stroke-width="1.5" marker-end="url(#head-arrow-accent)"/>
+      <rect x="242" y="100" width="56" height="24" rx="6" fill="none" style="stroke:var(--accent)" stroke-width="1.5"/>
+      <text x="270" y="116" text-anchor="middle" font-size="12" style="fill:var(--accent)">main</text>
+      <line x1="270" y1="152" x2="270" y2="126" style="stroke:var(--accent-2)" stroke-width="1.5" marker-end="url(#head-arrow-a2)"/>
+      <circle cx="240" cy="165" r="3.5" style="fill:var(--accent-2)"/>
+      <rect x="238" y="152" width="64" height="26" rx="6" fill="none" style="stroke:var(--accent-2)" stroke-width="2"/>
+      <text x="272" y="169" text-anchor="middle" font-size="12" style="fill:var(--accent-2)">HEAD</text>
+
+      <line x1="20" y1="205" x2="440" y2="205" stroke="currentColor" stroke-width="1" stroke-opacity="0.2"/>
+
+      <text x="20" y="235" font-size="12" fill="currentColor" fill-opacity="0.75">Detached: HEAD points straight at a commit, no branch in between</text>
+      <line x1="150" y1="290" x2="93" y2="290" stroke="currentColor" stroke-width="1.5" marker-end="url(#head-arrow)"/>
+      <line x1="250" y1="290" x2="193" y2="290" stroke="currentColor" stroke-width="1.5" marker-end="url(#head-arrow)"/>
+      <circle cx="70" cy="290" r="20" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="70" y="294" text-anchor="middle" font-size="13" fill="currentColor">c4</text>
+      <circle cx="170" cy="290" r="20" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="170" y="294" text-anchor="middle" font-size="13" fill="currentColor">c5</text>
+      <circle cx="270" cy="290" r="20" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="270" y="294" text-anchor="middle" font-size="13" fill="currentColor">c6</text>
+      <line x1="170" y1="252" x2="170" y2="268" style="stroke:var(--accent-2)" stroke-width="1.5" marker-end="url(#head-arrow-a2)"/>
+      <circle cx="140" cy="239" r="3.5" style="fill:var(--accent-2)"/>
+      <rect x="138" y="226" width="64" height="26" rx="6" fill="none" style="stroke:var(--accent-2)" stroke-width="2"/>
+      <text x="172" y="243" text-anchor="middle" font-size="12" style="fill:var(--accent-2)">HEAD</text>
+    </svg>
+    <figcaption>Usually HEAD names a branch, which names a commit, so committing moves the branch. Detached HEAD sits on a commit directly; start a branch before you commit if you want to keep the work.</figcaption>
+  </figure>
+
+  <h3 id="merge-vs-rebase">Merge vs rebase</h3>
+
+  <p>Merge and rebase answer the same question. Your branch and <code>main</code> have diverged, so how do you bring them together? They answer it differently.</p>
+
+  <p><strong>Merge</strong> (left) creates one new commit with two parents, tying the two histories together. Nothing that already exists is changed: the fork stays visible in the graph, and the merge commit records exactly where the two lines rejoined. It's non-destructive and honest about what happened.</p>
+
+  <p><strong>Rebase</strong> (right) rewrites. It takes the commits your branch added and replays them, one at a time, on top of the other branch's tip, as if you'd started your work from there. The changes carry over intact, but the commits are new: c3&prime; c4&prime; c5&prime; hold the same patches as c3 c4 c5 and get brand-new IDs. Why? A commit's identity is a hash of its content <em>and its parent</em>, and you just handed every one of them a new parent. Change the parent, change the hash: a different commit by definition.</p>
+
+  <p>The originals aren't deleted, just unreachable from your branch now, hanging off the old base. Git's reflog remembers every commit HEAD has visited, so <code>git reflog</code> plus <code>git reset --hard &lt;old-sha&gt;</code> puts an unrebased branch back exactly as it was. Recovery is cheap, which is what makes experimenting with rebase safe.</p>
+
+  <figure class="diagram">
+    <svg viewBox="0 0 720 360" role="img" aria-labelledby="mr-title" font-family="inherit">
+      <title id="mr-title">Merge versus rebase on the same fork, side by side</title>
+      <defs>
+        <marker id="mr-arrow" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M0,0 L8,4.5 L0,9 Z" fill="currentColor"/>
+        </marker>
+        <marker id="mr-arrow-accent" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M0,0 L8,4.5 L0,9 Z" style="fill:var(--accent)"/>
+        </marker>
+      </defs>
+
+      <line x1="360" y1="26" x2="360" y2="334" stroke="currentColor" stroke-width="1" stroke-opacity="0.2"/>
+      <text x="24" y="30" font-size="13" fill="currentColor" font-weight="bold">MERGE</text>
+      <text x="24" y="50" font-size="11" fill="currentColor" fill-opacity="0.7">keeps both lines; adds a joining commit</text>
+      <text x="384" y="30" font-size="13" fill="currentColor" font-weight="bold">REBASE</text>
+      <text x="384" y="50" font-size="11" fill="currentColor" fill-opacity="0.7">replays the same changes onto the new base</text>
+
+      <!-- MERGE panel: main +1 (c2), branch +3 (c3 c4 c5), merge c6 -->
+      <line x1="135" y1="135" x2="75" y2="176" stroke="currentColor" stroke-width="1.5" marker-end="url(#mr-arrow)"/>
+      <line x1="137" y1="248" x2="76" y2="205" stroke="currentColor" stroke-width="1.5" marker-end="url(#mr-arrow)"/>
+      <line x1="197" y1="260" x2="167" y2="260" stroke="currentColor" stroke-width="1.5" marker-end="url(#mr-arrow)"/>
+      <line x1="262" y1="260" x2="232" y2="260" stroke="currentColor" stroke-width="1.5" marker-end="url(#mr-arrow)"/>
+      <line x1="304" y1="182" x2="167" y2="128" stroke="currentColor" stroke-width="1.5" marker-end="url(#mr-arrow)"/>
+      <line x1="312" y1="205" x2="291" y2="243" stroke="currentColor" stroke-width="1.5" marker-end="url(#mr-arrow)"/>
+      <circle cx="55" cy="190" r="15" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="55" y="194" text-anchor="middle" font-size="12" fill="currentColor">c1</text>
+      <circle cx="150" cy="120" r="15" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="150" y="124" text-anchor="middle" font-size="12" fill="currentColor">c2</text>
+      <circle cx="150" cy="260" r="15" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="150" y="264" text-anchor="middle" font-size="12" fill="currentColor">c3</text>
+      <circle cx="215" cy="260" r="15" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="215" y="264" text-anchor="middle" font-size="12" fill="currentColor">c4</text>
+      <circle cx="280" cy="260" r="15" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="280" y="264" text-anchor="middle" font-size="12" fill="currentColor">c5</text>
+      <circle cx="320" cy="190" r="15" fill="none" style="stroke:var(--accent)" stroke-width="2"/>
+      <text x="320" y="194" text-anchor="middle" font-size="12" style="fill:var(--accent)">c6</text>
+      <line x1="320" y1="167" x2="320" y2="176" style="stroke:var(--accent)" stroke-width="1.5" marker-end="url(#mr-arrow-accent)"/>
+      <rect x="294" y="145" width="52" height="22" rx="6" fill="none" style="stroke:var(--accent)" stroke-width="1.5"/>
+      <text x="320" y="160" text-anchor="middle" font-size="11" style="fill:var(--accent)">main</text>
+
+      <!-- REBASE panel: c1 base, c2 new base, ghosts c3 c4 c5, primed c3' c4' c5' -->
+      <line x1="484" y1="135" x2="435" y2="176" stroke="currentColor" stroke-width="1.5" marker-end="url(#mr-arrow)"/>
+      <line x1="486" y1="263" x2="434" y2="205" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.4" stroke-dasharray="4 3" marker-end="url(#mr-arrow)"/>
+      <line x1="545" y1="275" x2="515" y2="275" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.4" stroke-dasharray="4 3" marker-end="url(#mr-arrow)"/>
+      <line x1="605" y1="275" x2="575" y2="275" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.4" stroke-dasharray="4 3" marker-end="url(#mr-arrow)"/>
+      <line x1="550" y1="120" x2="516" y2="120" stroke="currentColor" stroke-width="1.5" marker-end="url(#mr-arrow)"/>
+      <line x1="613" y1="120" x2="580" y2="120" stroke="currentColor" stroke-width="1.5" marker-end="url(#mr-arrow)"/>
+      <line x1="673" y1="120" x2="643" y2="120" stroke="currentColor" stroke-width="1.5" marker-end="url(#mr-arrow)"/>
+      <path d="M560,258 C600,220 620,175 636,142" fill="none" style="stroke:var(--accent)" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#mr-arrow-accent)"/>
+      <text x="500" y="315" font-size="11" fill="currentColor" fill-opacity="0.55">originals, now unreachable</text>
+      <circle cx="415" cy="190" r="15" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="415" y="194" text-anchor="middle" font-size="12" fill="currentColor">c1</text>
+      <circle cx="500" cy="120" r="15" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="500" y="124" text-anchor="middle" font-size="12" fill="currentColor">c2</text>
+      <circle cx="500" cy="275" r="15" fill="none" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.45" stroke-dasharray="4 3"/>
+      <text x="500" y="279" text-anchor="middle" font-size="12" fill="currentColor" fill-opacity="0.5">c3</text>
+      <circle cx="560" cy="275" r="15" fill="none" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.45" stroke-dasharray="4 3"/>
+      <text x="560" y="279" text-anchor="middle" font-size="12" fill="currentColor" fill-opacity="0.5">c4</text>
+      <circle cx="620" cy="275" r="15" fill="none" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.45" stroke-dasharray="4 3"/>
+      <text x="620" y="279" text-anchor="middle" font-size="12" fill="currentColor" fill-opacity="0.5">c5</text>
+      <circle cx="565" cy="120" r="15" fill="none" style="stroke:var(--accent)" stroke-width="2"/>
+      <text x="565" y="124" text-anchor="middle" font-size="11" style="fill:var(--accent)">c3&prime;</text>
+      <circle cx="628" cy="120" r="15" fill="none" style="stroke:var(--accent)" stroke-width="2"/>
+      <text x="628" y="124" text-anchor="middle" font-size="11" style="fill:var(--accent)">c4&prime;</text>
+      <circle cx="688" cy="120" r="15" fill="none" style="stroke:var(--accent)" stroke-width="2"/>
+      <text x="688" y="124" text-anchor="middle" font-size="11" style="fill:var(--accent)">c5&prime;</text>
+      <line x1="688" y1="97" x2="688" y2="106" style="stroke:var(--accent)" stroke-width="1.5" marker-end="url(#mr-arrow-accent)"/>
+      <rect x="660" y="75" width="56" height="22" rx="6" fill="none" style="stroke:var(--accent)" stroke-width="1.5"/>
+      <text x="688" y="90" text-anchor="middle" font-size="11" style="fill:var(--accent)">branch</text>
+    </svg>
+    <figcaption>The same fork: main moved one commit ahead (c2) while the branch made three (c3 c4 c5). Merge writes a two-parent commit (c6) and keeps both lines. Rebase replays the three changes onto c2 as new commits (c3&prime; c4&prime; c5&prime;): same patches, new identities; the originals linger, unreachable but recoverable.</figcaption>
+  </figure>
+
+  <div class="callout-warn">
+    <strong>The one rule: never rebase commits someone else already has.</strong> Rebasing rewrites history. If that history is shared, your rewritten copies and their originals become two divergent versions of "the same" commits, the exact tangle rebase was meant to prevent. Rebase your own local, unpushed work as much as you like; leave anything you've already pushed and shared to merge.
+  </div>
+
+  <p>The practice branch in this repo exists to make this section physical: a fork where <code>main</code> moved one commit ahead while your branch made three, with one small conflict to resolve by hand. Run the rebase, run <code>git log --graph --oneline --all</code> before and after, and watch the right-hand diagram happen to your own commits.</p>
+</section>
+<section id="research-workspace">
+  <h2>Organizing a research workspace</h2>
+
+  <p class="lead">A research project is code, data, logs, figures, and notes: five kinds of thing
+  that change at five different rates. Treat them as one undifferentiated folder and you build most
+  of the pain you'll feel a year later, when you try to reproduce your own result. This section is
+  about the folder. The code comes later.</p>
+
+  <h3 id="workspace-anatomy">Project folder anatomy</h3>
+
+  <p>A good layout separates things by how they change. The code is versioned, reviewed, small,
+  exactly what a git repo is good at. The data is large and changes wholesale when it changes at
+  all. The logs are append-only run records. The figures are derived artifacts, regenerable from
+  code plus data. Put them in different places so the repo can do its one job well:</p>
+
+  <pre><code>project/
+├── toolkit/               # the installable package — importable, tested, no side effects on import
+│   └── src/toolkit/...
+├── scripts/               # thin runnable entry points that call the package
+├── paper/                 # the frozen reproduction path for a published result
+├── external/pyrosim/      # a dependency's source, pinned as a git submodule
+└── (data, logs, figures live OUTSIDE the repo — see below)</code></pre>
+
+  <p><code>scripts/</code> sits a level <em>above</em> the package, not inside it. A script
+  <em>runs</em> the library from outside it, and it lives outside too. Keeping the two separate
+  keeps the package importable without surprises and leaves the scripts free to be messy glue.</p>
+
+  <p>The <code>external/</code> entry is the one that's easy to skip. Your assistant can only reason
+  about source it can actually read. If your pipeline depends on a package you've checked out
+  somewhere else, adding that package as a git submodule under <code>external/</code> puts its
+  real source <em>inside the tree the assistant sees</em>. Then "how does <code>run_pipeline</code>
+  actually handle a missing chunk?" is a question it answers by reading the code, instead of
+  guessing from the function name. A submodule is pinned to a specific commit, so this costs nothing
+  in reproducibility: you're recording exactly which dependency version you built against.</p>
+
+  <h3 id="data-outside-repo">What stays out of the repo</h3>
+
+  <p>Git is built for text that changes line by line. Data is the opposite: large, often binary,
+  and changing all-at-once. Committing it bloats the history permanently. A 50&nbsp;MB file you
+  delete tomorrow is still 50&nbsp;MB in every clone forever, and it buys you nothing, because git
+  can't diff it usefully anyway.</p>
+
+  <p>The test for whether something belongs in the repo: <em>can you regenerate or re-download it
+  from what's already in the repo?</em> If yes, it stays out. Raw data has provenance: a download
+  URL, a DOI, a generator script with a seed. Commit the provenance and leave the bytes out.
+  Generated outputs (figures, result dumps) are regenerable by definition, so commit the code that
+  makes them and let the outputs stay out too.</p>
+
+  <p>Enforce this mechanically, with <code>.gitignore</code>, because willpower fails
+  at 2&nbsp;am:</p>
+
+  <pre><code>data/
+logs/
+figures/
+*.pkl</code></pre>
+
+  <p>Those few lines mean you <em>cannot</em> accidentally <code>git add</code> a two-gigabyte run.
+  Keep a small <code>data/README.md</code> that <em>is</em> committed, saying where the real data
+  lives and how to fetch or regenerate it. The repo then holds everything needed to reconstruct the
+  data, without holding the data.</p>
+
+  <h3 id="hpc-sync">Keeping a laptop and an HPC cluster in sync</h3>
+
+  <p>You iterate on code on your laptop; you run it at scale on the cluster. The tempting mistake
+  is to treat the whole folder as the unit of transfer (<code>scp -r project/ sdsc:</code>), which
+  drags gigabytes of data and stale outputs across the wire and leaves you unsure which copy is
+  authoritative.</p>
+
+  <p>Split the two channels by what each is actually good at:</p>
+
+  <div class="callout">
+    <p><strong>Code syncs through git.</strong> Commit on the laptop, push, pull on the cluster.
+    The cluster checkout is just another clone, and the commit hash is the proof that both machines
+    are running the same code. Never <code>scp</code> the code, or you lose that proof.</p>
+    <p><strong>Data moves by <code>rsync</code> or the scheduler's staging</strong>, directly onto
+    the cluster's fast storage. Never through the repo, never routed through your laptop as a
+    relay.</p>
+  </div>
+
+  <p>This keeps the two machines provably running the same code while the large, machine-specific
+  data stays where it's cheap to keep. The batch-job side of this (job arrays, dependency chains,
+  and log hygiene for unattended runs) is covered in the
+  <a href="../slurm/README.md">SLURM appendix</a>, which assumes exactly this split: the code it
+  runs at SDSC is the code you've been iterating on locally, synced by git.</p>
+</section>
+<section id="ai-development">
+  <h2>AI-assisted development in 2026</h2>
+
+  <p class="lead">A year ago, the frontier of "using an AI to code" was knowing the right words to
+  type. That era is over. The tools now have real controls: model and effort selection, plan
+  mode, permission modes, subagents. The skill has moved from incantation to operation, from magic
+  words to knowing which control to reach for and how to check what state you're actually in. Every
+  tool claim below comes with how to check it yourself, because the specific behaviors will drift
+  and the checking won't.</p>
+
+  <h3 id="feature-map">The cockpit: a feature map</h3>
+
+  <p>Think of these as the controls in front of you. The two biggest levers, which model runs and
+  how much effort it spends, map onto an org chart (see the <a href="#model-ladder">model
+  ladder</a>): a stronger model or higher effort is a more senior engineer on the problem, and you
+  sit one level above whoever you picked.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Control</th>
+          <th>What it is</th>
+          <th>When to reach for it</th>
+          <th>How to check it yourself</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Model selection</td>
+          <td>Which model answers: an Opus / Sonnet / Haiku / Fable lineup, each a different
+          capability tier</td>
+          <td>Match it to the job: a senior model for architecture and hard bugs, a cheaper one for
+          rote edits</td>
+          <td>Run <code>/model</code>; the picker highlights the current one. At startup:
+          <code>claude --model &lt;id&gt;</code></td>
+        </tr>
+        <tr>
+          <td>Reasoning effort</td>
+          <td>How much thinking the model spends before answering
+          (<code>low</code>…<code>max</code>)</td>
+          <td>Raise it at design decisions and hard debugging; lower it for mechanical work</td>
+          <td>Run <code>/effort</code>, or read it in the <code>/model</code> picker (arrow keys
+          adjust). Per turn, the keyword <code>ultrathink</code> in a prompt requests deeper
+          reasoning without moving the dial; the composer highlights it. Extended thinking is on
+          by default; <span class="kbd">Option+T</span> toggles it</td>
+        </tr>
+        <tr>
+          <td><code>ultracode</code></td>
+          <td>A setting and a highlighted prompt keyword: top-tier reasoning plus multi-agent
+          workflow orchestration for one large task</td>
+          <td>Large refactors, whole-tree audits, broad sweeps across many files</td>
+          <td><code>/effort ultracode</code>, then hand it a big task and watch the multi-agent
+          progress UI</td>
+        </tr>
+        <tr>
+          <td>Plan mode</td>
+          <td>A read-only mode: the model may look but can't edit until you approve its plan</td>
+          <td>Every non-trivial change: force the plan out before any edit lands</td>
+          <td>Press <span class="kbd">Shift+Tab</span> to cycle into it; the status bar shows the
+          mode. <span class="kbd">Ctrl+G</span> opens the plan in your editor</td>
+        </tr>
+        <tr>
+          <td>Subagents</td>
+          <td>A separate context spun off for one job, reporting back a result. It can run a
+          different model, and can be restricted to read-only tools</td>
+          <td>Fan-out research and audits; keep a big search out of your main context</td>
+          <td>Ask in plain language ("use a read-only subagent to map this package"); watch the
+          spawn indicator. Built-ins include Explore (<code>/explore</code>) and Plan.
+          <code>ls .claude/agents/</code></td>
+        </tr>
+        <tr>
+          <td>Skills</td>
+          <td>A packaged instruction set the model loads when its description matches the task. It
+          ships in a repo and works in a fresh clone with no setup</td>
+          <td>Encode a repeatable procedure so you never have to re-explain it</td>
+          <td><code>ls .claude/skills/</code>; type <code>/</code> and read the completion list.
+          Invoke with <code>/&lt;name&gt;</code></td>
+        </tr>
+        <tr>
+          <td>Permission modes</td>
+          <td>What the model may do without asking, from ask-for-everything to auto-accept
+          edits</td>
+          <td>Set it to match your trust; while learning, auto-accept file edits but approve every
+          command</td>
+          <td>Run <code>/permissions</code>; the status bar shows the mode.
+          <span class="kbd">Shift+Tab</span> cycles into <code>acceptEdits</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <p>A sensible default while you're still learning is <code>acceptEdits</code>. File edits happen
+    automatically (easy to read in a diff, easy to roll back), but every <em>command</em> waits for
+    you. A command touches the world outside the repo; a file edit does not. Approving commands by
+    hand is the same instinct that makes you read a script before running it on a shared
+    cluster.</p>
+  </div>
+
+  <h3 id="claude-md-anatomy">CLAUDE.md: the file always in context</h3>
+
+  <p><code>CLAUDE.md</code> is a plain-markdown file the model loads automatically at the start of
+  every session and keeps in context the whole time. It holds the standing facts about a project
+  you'd otherwise re-type into every conversation: how to run the tests, what not to touch,
+  which conventions this repo follows.</p>
+
+  <p>Loading is additive. Several files stack, and each one adds to the others without overriding:</p>
+
+  <ul>
+    <li>a managed policy file (org-level), if one is present;</li>
+    <li><code>~/.claude/CLAUDE.md</code>, your personal rules, every project;</li>
+    <li>the project's own <code>./CLAUDE.md</code> and <code>./.claude/CLAUDE.md</code>.</li>
+  </ul>
+
+  <p>Two mechanics matter. First, <strong>@-imports</strong>: a line like
+  <code>@docs/BACKLOG.md</code> inside <code>CLAUDE.md</code> inlines that file's <em>full
+  contents</em> into context at launch, the real text rather than a pointer to it. Imports can nest
+  up to about four hops deep, and any import written inside a code fence is ignored. Second,
+  because every imported line is a line that's <em>always</em> in context, imports are a budget
+  you spend on purpose.</p>
+
+  <p>That budget forces the discipline: <strong>import what must always be in context; point at
+  everything else.</strong> <code>@</code>-import the handful of files that every session needs
+  (the backlog, the current state); mention the rest in prose ("the briefs live in
+  <code>docs/milestones/</code>") and let the model pull them on demand. A
+  <code>CLAUDE.md</code> that imports everything is just a slower way of having no
+  <code>CLAUDE.md</code>. Keep the file itself under roughly 200 lines.</p>
+
+  <p>This is why it's the file most worth auditing. It's the one document guaranteed to be in the
+  context window of every session; everything else is conditional: read if mentioned, pulled if
+  <code>@</code>-ed. A wrong or stale line here silently shapes every answer the model gives you,
+  in every session, until you catch it, which makes it the first place to look when the model's
+  behavior feels off. Check what's actually loaded with <code>/context</code>, or edit a line,
+  start a fresh session, and confirm the behavior changed.</p>
+
+  <h3 id="plan-then-implement">Research → plan → implement → verify</h3>
+
+  <p>The loop that survives every change in tooling is four steps: <strong>research, plan,
+  implement, verify.</strong> Understand the existing code before proposing a change; write the
+  plan down before writing the code; implement against the plan; then verify against something
+  external, whether tests, numbers, or output you actually read. It predates AI, and it's the same
+  loop a careful engineer runs by hand.</p>
+
+  <p>What AI changes is that the model will happily skip straight to "implement." Ask for a fix and
+  it starts editing. <strong>Plan mode is the enforcement mechanism:</strong> it holds the model to
+  reads until you've seen and approved a plan, which makes "research and plan first" the default
+  instead of a thing you have to remember to demand. The plan is also the cheapest place to catch a
+  wrong approach. A bad plan is a paragraph to rewrite; bad code is an afternoon to unwind. Raising
+  effort at this step (up to <code>max</code>) buys more of exactly the thinking a good plan
+  needs.</p>
+
+  <h3 id="at-mentions">@-mentions: import what matters, don't gesture</h3>
+
+  <p>When you write <code>@path/to/file.py</code> in a prompt, the file's full contents are pulled
+  into that turn, so the model reads the real code instead of a summary of it. Writing
+  <code>@some/directory/</code> instead inserts a <em>listing</em> of that directory, which is how
+  you show structure without dumping every file.</p>
+
+  <p>The failure mode this fixes is vague gesturing. "Fix the config," or "you know, the loader,"
+  asks the model to guess which file you mean and then hope it read enough of it. On a strong model
+  you sometimes get away with it; on a weaker one you get confident work against the wrong file.
+  <code>@</code>-mentioning the exact file removes the guess: the code is in context, and you can
+  check by asking the model to quote a specific line back to you. It's the same rule behind
+  <code>CLAUDE.md</code>'s import discipline: put what matters fully in front of the model; never
+  gesture at it and hope.</p>
+
+  <h3 id="context-trail">The documentation trail</h3>
+
+  <p>A context window is finite, and a session ends. When it does, everything the model "knew" is
+  gone: the decisions you talked through, the dead ends you ruled out, the reason you picked
+  approach B. Resuming a session restores the conversation but not your judgment; starting a fresh
+  one restores neither. The only thing that survives is what you wrote down.</p>
+
+  <p>So write two kinds of thing down, for two different readers:</p>
+
+  <ul>
+    <li><strong>State:</strong> a single, overwritten snapshot of where things stand right now:
+    current task, what's done, what's blocked, what's next. It answers "where am I?" for a
+    session picking up cold.</li>
+    <li><strong>Narrative logs:</strong> dated, append-only entries recording decisions with their
+    <em>why</em>, the dead ends, and what each session actually did. They answer "why is it like
+    this?" six months later.</li>
+  </ul>
+
+  <p>Off-AI work belongs in the same trail. A paper that changed the approach, a threshold you
+  settled on a whiteboard, a fix you made by hand in a GUI: none of it happened in the
+  conversation, so none of it survives unless you synthesize it back in. The trail is only complete
+  if it captures the thinking that didn't happen in front of the model.</p>
+
+  <div class="callout">
+    <p><strong>Documentation is the distilled trail, and a chat transcript doesn't qualify.</strong> A transcript records how you got
+    somewhere, in order, with every wrong turn still in it. Documentation is the distilled result:
+    the spec, the plan, the dated logs, the PR descriptions, written for someone who wants the
+    conclusion instead of the journey. That distilled markdown trail is the lab notebook of
+    software work: scannable, diff-able, printable, and readable in ten years by anything that
+    opens a text file. It's plain markdown in the repo, with no special tool, no Obsidian
+    conversion, no export step. The repo <em>is</em> the notebook.</p>
+  </div>
+
+  <h3 id="handoff-docs">Handoff documents</h3>
+
+  <p>A handoff doc is the bridge between two sessions. You write it at the end of one, or before
+  you deliberately clear a polluted context, so the next session starts productive after a single
+  read instead of re-deriving everything. It's a living document, updated in place, because a
+  stale handoff is worse than none.</p>
+
+  <p>A good one is tight and factual, and it captures only what the session already knows, a
+  snapshot of current understanding rather than a fresh audit. The shape that works:</p>
+
+  <ul>
+    <li><strong>Goal:</strong> one or two sentences on what this is and why.</li>
+    <li><strong>State:</strong> done / in progress / blocked, each concrete.</li>
+    <li><strong>Decisions &amp; why:</strong> the choices made and what each one displaced.</li>
+    <li><strong>Files touched:</strong> one line each, with current state.</li>
+    <li><strong>Next actions:</strong> one to three steps, specific enough to start
+    immediately.</li>
+    <li><strong>Gotchas:</strong> the non-obvious things: quirks hit, dead ends already ruled out,
+    assumptions not yet verified.</li>
+  </ul>
+
+  <p>The test is simple: hand it to someone (or a fresh session) who wasn't there, and see
+  whether they can start work without asking you a question. If they can't, it's missing a
+  section.</p>
+
+  <h3 id="rewind-or-restart">When it goes wrong: rewind or restart, never argue</h3>
+
+  <p>When the model goes wrong, the losing move is to argue it back on course. Every correction you
+  type stays in the context, and so does every wrong answer you're correcting. Each round adds to
+  the confusion instead of clearing it, and it compounds fastest on weaker models.</p>
+
+  <div class="callout-warn">
+    <p>Do not negotiate with a bad context. Leave it. There are two clean exits, chosen by how far
+    back the trouble started.</p>
+  </div>
+
+  <ul>
+    <li><strong>Rewind, when the wrong turn was recent.</strong> Double-<span class="kbd">Escape</span>
+    steps back to an earlier message; <code>/rewind</code> opens the checkpoint menu. Restoring a
+    checkpoint rolls back your <em>code and the conversation together</em>, so you return to a
+    genuinely clean state. Then edit the message where it went wrong and take the other path.
+    (<code>/branch</code> forks a new session to try an alternative without losing the
+    original.)</li>
+    <li><strong>Restart, when the context is deeply polluted</strong> or you've already failed
+    three times at the same thing. Start a fresh session and seed it from your written trail: the
+    state snapshot and the latest log entry. The three-try rule is the trigger. After three failed
+    attempts you want fresh context rather than a fourth patch on a poisoned one.</li>
+  </ul>
+
+  <p>This is the other half of why the trail exists (see <a href="#context-trail">the documentation
+  trail</a>). Abandoning a bad context is only cheap when starting a fresh one is cheap, and a
+  fresh session is cheap exactly when a good handoff doc is waiting for it. The documentation habit
+  and the escape hatch are one system: you can walk away from a poisoned conversation without
+  losing the work, because the work was never only in the conversation.</p>
+
+  <h3 id="marinate">Step away from the keyboard</h3>
+
+  <p>AI compresses the typing. The thinking takes exactly as long as it always did. A model can
+  produce a plausible plan for a large refactor in thirty seconds, and that speed invites you to
+  approve in thirty seconds too. The typing used to be the part that forced you to slow down and
+  consider the thing. Remove it, and you have to supply the deliberation deliberately.</p>
+
+  <p>So at the big decisions (a plan for a large change, an architecture you're about to commit
+  to) step away from the keyboard. Get up, do something else, come back and reread with fresh eyes,
+  asking "what did we forget?" A rested brain reading a plan catches what a tired brain generating
+  one misses. You're the accountable party for what ships, and the model can't be, which means the
+  judgment stays yours. Keeping your own head clear is part of the work itself.</p>
+
+  <h3 id="durable-vs-folklore">Durable practice vs. prompt folklore</h3>
+
+  <p>A coding-assistant prompt from 2023 is a mix of two things: durable practice and folklore. The
+  durable parts structure how a human and an AI collaborate, and they're as true now as then. The
+  folklore was a set of workarounds for weaknesses in the models of the day: habits that did
+  something real then and do nothing, or worse, now. Telling them apart is the actual skill,
+  because folklore doesn't announce itself. It sits there looking like wisdom.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Keep: structures the collaboration</th>
+          <th>Retire: worked around a model weakness that's gone</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>The <strong>CS principles</strong>: DRY, KISS, SRP, separation of concerns, fail
+          fast, established interfaces. These are properties of good code, not of any model.</td>
+          <td>The <strong>response-format template</strong>: a mandated header block and an
+          emoji-annotated source tree (saved / unsaved / no-file, finished / has-TODO markers).
+          Ceremony that ate tokens and taught the model nothing about your problem.</td>
+        </tr>
+        <tr>
+          <td>The <strong>3-try rule</strong>: after three failed attempts, stop and ask for what
+          you actually need. A discipline about when to escalate to the human, independent of the
+          model.</td>
+          <td><strong>"You are an expert X" role priming.</strong> Current models don't need to be
+          told to be good at Python; the sentence buys nothing and narrows nothing.</td>
+        </tr>
+        <tr>
+          <td><strong>Plan-first</strong>: research and plan before implementing. The single most
+          durable habit in the whole document.</td>
+          <td><strong>Verbosity incantations</strong>: "auto-scale verbosity," "it is fine if it
+          is very long." Effort and length are settings now, not things you beg for in prose.</td>
+        </tr>
+        <tr>
+          <td><strong>Ask for output, don't assume</strong>: never claim code worked without
+          seeing it run. A statement about evidence, which never goes stale.</td>
+          <td><strong>"Your solution must be perfect" exhortations.</strong> Telling a model to be
+          perfect doesn't make it so. That's anxiety leaking into the prompt, and it instructs
+          nothing.</td>
+        </tr>
+        <tr>
+          <td><strong>Root cause over symptom</strong>: fix the underlying bug, never bend a test
+          to pass. A value that holds no matter which model you run.</td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Notice where the line falls. The keep column is about the collaboration: when to plan, when
+  to stop, what counts as proof, what good code looks like. None of that depends on which model you
+  run. The retire column is about coaxing a specific, weaker model into behaving: role-play,
+  formatting scaffolds, verbosity pleas, perfectionist pressure. The models those tricks addressed
+  are gone; the tricks are residue.</p>
+
+  <div class="callout">
+    <p>The cleanest single example is the word <strong>"ultrathink."</strong> The 2023-24 era had
+    a tier of magic keywords (<code>think</code> &lt; <code>think hard</code> &lt;
+    <code>ultrathink</code>) that nudged a model to reason harder. Most of that tier died: type
+    "think hard" today and it's ordinary text. The top word survived, and it's had a career. For a
+    while it vanished from the documentation, and careful people wrote it off as folklore. Then it
+    came back, documented: <code>ultrathink</code> in a prompt is a recognized keyword that asks
+    for deeper reasoning on that turn while your session's <code>/effort</code> dial stays put,
+    and the composer highlights it so you can see it registered. This bootcamp's own build got
+    caught by the gap: a docs check during the vanished window filed the keyword as retired, and
+    the correction is in the build log you'll read at the retro. Folklore and features trade
+    places over time. The authority is the current documentation and the tool in front of you:
+    type the word, watch for the highlight, then read the docs entry for what it actually does.</p>
+  </div>
+
+  <h3 id="prompting-library">Building a prompting library</h3>
+
+  <p>A prompting library is your own file of prompts that have earned their place, the ones you've
+  refined and want to reuse instead of rewriting from scratch each time. Skip the magic phrases
+  (see above). What you want is a set of well-structured requests for recurring jobs: mapping a
+  repo before planning, drafting a PRD, critiquing a plan, pinning numbers with tests, profiling
+  before you speed anything up.</p>
+
+  <p>The pattern behind every good entry is the same three moves:</p>
+
+  <ul>
+    <li><strong>Name the verification in the prompt.</strong> Don't ask for a fix; ask for a fix
+    plus the thing that proves it: "then show me the test failing before and passing after."</li>
+    <li><strong><code>@</code>-mention the files.</strong> Put the exact code in context; don't
+    gesture at it.</li>
+    <li><strong>State the acceptance criterion.</strong> Say what "done" means so the model aims at
+    it: "every goal must be testable; if a reviewer couldn't check it, rewrite it."</li>
+  </ul>
+
+  <p>A prompt built that way is self-checking: it tells the model what to do and how you'll know
+  it worked, in the same breath. A starter library built on this pattern ships with the take-home
+  kit (<code>kit/prompting-library.md</code>). Copy it, keep the entries that earn their place,
+  and delete the ones that don't.</p>
+</section>
+<!-- build/notes/companion-drafts/section6-principles-index.html : companion §6 draft fragment -->
+<section id="principles-index">
+  <h2>The principles index</h2>
+
+  <p class="lead">Every principle below started as a live problem in this codebase, a smell you had to smell before it had a name. That ordering is the pedagogy. A definition of "fail fast" teaches you nothing. A pipeline that quietly swallowed a real error and handed you subtly wrong numbers teaches you everything, and from then on the phrase means something concrete. This index maps each principle to where you met it in the mess and the milestone where you put it down for good. Read it <em>after</em> a milestone, as a mirror. Read it before, and it's a spoiler.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Principle</th>
+          <th>Where you met it</th>
+          <th>Where it died</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td id="dry"><strong>DRY</strong><br>Don't repeat yourself</td>
+          <td>Three drifted copies of the same load-and-clean function: each notebook and the util script carried its own, and they had quietly diverged on threshold and cleanup.</td>
+          <td>The split (M3): one shared loader, the copies gone.</td>
+        </tr>
+        <tr>
+          <td id="kiss"><strong>KISS</strong><br>Keep it simple</td>
+          <td>A mutable default argument silently accumulating state between calls, and one threshold spelled three different ways across the files.</td>
+          <td>The split and the CLI (M3–M4).</td>
+        </tr>
+        <tr>
+          <td id="srp"><strong>SRP</strong><br>Single responsibility</td>
+          <td>One ~120-line function that loaded data, recomputed cluster statistics, and styled and saved every figure, all interleaved.</td>
+          <td>The split (M3), decomposed into focused functions.</td>
+        </tr>
+        <tr>
+          <td id="separation-of-concerns"><strong>Separation of concerns</strong></td>
+          <td>Computation, file IO, and plotting tangled together, with no line between the paper's frozen reproduction and the reusable analysis code.</td>
+          <td>The split (M3), which drew that line as <code>paper/</code> and <code>toolkit/</code>.</td>
+        </tr>
+        <tr>
+          <td id="fail-fast"><strong>Fail fast, fail loud</strong></td>
+          <td>A <code>try/except</code> that printed a warning and marched past a failed data load, plus a bare <code>except</code> swallowing figure-save errors.</td>
+          <td>Rebuilt without the swallows (M3); fail-fast validation added at the CLI boundary (M4).</td>
+        </tr>
+        <tr>
+          <td id="prioritize-functionality"><strong>Prioritize functionality</strong><br>Root causes, not symptoms</td>
+          <td>The first refactor that turned the regression suite red, and the pull to loosen the tolerance instead of finding what actually moved.</td>
+          <td>Pinning the science (M2): green came to mean the numbers genuinely held, so the fix always went into the code.</td>
+        </tr>
+        <tr>
+          <td id="established-interfaces"><strong>Use established interfaces</strong></td>
+          <td>A bolted-on side script that re-globbed files, re-parsed run metadata, and re-implemented the orchestration the package already provided.</td>
+          <td>Wiring in, not scripting around (M5).</td>
+        </tr>
+        <tr>
+          <td id="cqs"><strong>Command–query separation</strong></td>
+          <td>A function that returned a cluster count and, as a side effect, appended a line to a log file: a query and a command fused into one.</td>
+          <td>The split (M3): a pure query, reporting moved to its own layer.</td>
+        </tr>
+        <tr>
+          <td id="modularity"><strong>Modularity &amp; reusability</strong></td>
+          <td>Analysis logic that only ever existed as run-once scripts: nothing importable, every rerun a copy-paste.</td>
+          <td>The toolkit (M3), made an installable package (M5).</td>
+        </tr>
+        <tr>
+          <td id="portability-config"><strong>Portability / config over constants</strong></td>
+          <td>An absolute path into someone else's home directory as the default data location, a hardcoded worker count, and the burn threshold and cluster-size cutoff buried as literals no flag could reach.</td>
+          <td>Portable paths at the split (M3); real flags at the CLI (M4).</td>
+        </tr>
+        <tr>
+          <td id="reproducibility"><strong>Reproducibility</strong><br>Versioned, rerunnable outputs</td>
+          <td>Results dumped as one opaque, schema-less pickle, and figures overwritten in place every run so no earlier version survived.</td>
+          <td>The split kills the pickle (M3); structured, versioned outputs at the CLI (M4).</td>
+        </tr>
+        <tr>
+          <td id="decision-trail"><strong>The decision trail</strong></td>
+          <td>A threshold the notebook prose insisted was one value while the code that made the paper's numbers used another, with nothing written down to explain the change.</td>
+          <td>Surfaced in the archaeology dig (M1); written down for good when the threshold became a documented argument (M4).</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<!-- build/notes/companion-drafts/section7-slurm.html : companion §7 draft fragment -->
+<section id="slurm-appendix">
+  <h2>Appendix: SLURM beyond the basics</h2>
+
+  <p class="lead">You already know <code>sbatch</code>, <code>squeue</code>, and a single job script. This appendix is the next step: running the same analysis many times, or a chain of stages, unattended at SDSC. Two ready-to-edit templates ship alongside this page. Fill in your account and partition, and leave the rest as written.</p>
+
+  <h3 id="slurm-arrays">When to reach for a job array</h3>
+
+  <p>A job array runs one command many times over an index, and it's the right tool exactly when the work is <strong>embarrassingly parallel</strong>: many independent units, no communication between them. The evacuation-route finder is this shape precisely. Dijkstra from each source point is independent of every other, the same independence M6 exploits with <code>ProcessPoolExecutor</code> on one node. Instead of one job per source by hand, or one long serial loop, you submit a <em>single</em> array job and let SLURM fan it across the cluster. <code>$SLURM_ARRAY_TASK_ID</code> tells each task which source (or seed) it owns, and a seed sweep for a robustness check is the same pattern. If "many small independent units" describes your workload, reach for an array job rather than a bigger single job.</p>
+
+  <p>Template: <a href="../slurm/array.sbatch"><code>array.sbatch</code></a>. Submit it with <code>sbatch array.sbatch</code>.</p>
+
+  <h3 id="afterok-chains">When to chain with <code>afterok</code></h3>
+
+  <p>When stage two is only meaningful if stage one succeeded, encode that in the scheduler rather than babysitting the queue. The canonical case is <strong>generate → analyze</strong>: analysis reading half-written or missing data is worse than analysis not running at all. <code>--dependency=afterok:&lt;jobid&gt;</code> starts the analyze job only if the generate job exits 0. The template's comments contrast <code>afterok</code> with <code>afterany</code> (runs regardless of outcome, for cleanup or notification) and <code>singleton</code> (serializes reruns of the <em>same</em> job name, not a chain of stages). Note this template is a submitter you run with <code>bash</code>: it calls <code>sbatch</code> twice itself.</p>
+
+  <p>Template: <a href="../slurm/chain_afterok.sbatch"><code>chain_afterok.sbatch</code></a>. Run it with <code>bash chain_afterok.sbatch</code>.</p>
+
+  <h3 id="slurm-log-hygiene">Log hygiene</h3>
+
+  <p>Both templates write to a single <code>logs/</code> directory with <code>%x</code> (job name), <code>%A</code>/<code>%j</code> (job id), and <code>%a</code> (array task index) in the filename. This isn't cosmetic: leave those out and a second submission silently overwrites the first run's output, losing the record of what ran. That's the same reproducibility failure the regression suite and the dated session logs elsewhere in this bootcamp exist to prevent. A batch log is a lab-notebook entry too. One caveat SLURM won't warn you about: run <code>mkdir -p logs</code> before your first submission. It doesn't create a missing output directory, and the job fails immediately if it's absent.</p>
+
+  <div class="callout">
+    <strong>Flags beat prompts.</strong> A queued job has no terminal attached to answer an <code>input()</code> prompt, so a pipeline that can only be driven interactively can't run in batch at all. That's exactly why M4 has you build the toolkit's interface as <code>argparse</code> flags. Flags are also loggable and rerunnable: the exact invocation sitting in your job script <em>is</em> the record of what you ran.
+  </div>
+
+  <h3>Adapting these templates at SDSC</h3>
+
+  <p>Only two lines in each template are genuinely site-specific, which is why they're left as labeled substitution points rather than guessed. Find yours before the first submission:</p>
+
+  <ul>
+    <li><strong>Account:</strong> <code>sacctmgr show assoc user=$USER format=account</code></li>
+    <li><strong>Partition:</strong> <code>sinfo -s</code> lists what exists; your allocation's docs say which partition(s) it may actually use.</li>
+  </ul>
+
+  <p>Start a new job script with a tiny walltime. A 5–10 minute <code>--time</code> fails cheaply if something is wrong, rather than at the end of a multi-hour reservation. <code>squeue --me</code> shows what's queued or running; <code>sacct -j &lt;jobid&gt;</code> shows what happened after a job finished (exit code, run time, resources), your first stop when a run fails. These templates assume the code you run at SDSC matches what you iterate on locally; the laptop↔HPC git-sync pattern that keeps them in step lives in <a href="#research-workspace">Organizing a research workspace</a>.</p>
+
+  <p>Full walkthrough and the adaptation checklist: <a href="../slurm/README.md"><code>docs/slurm/README.md</code></a>.</p>
+</section>
+</main>
+
+<footer class="colophon">
+  <p>Emberline Bootcamp companion. Static, dependency-free, printable; renders from
+  <code>file://</code>. If a keystroke or command here has drifted from your Claude Code
+  version, trust the tool's own <code>/help</code> and current docs over this page, and take
+  that as the lesson it is.</p>
+</footer>
+
+</body>
+</html>
