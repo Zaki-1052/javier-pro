@@ -27,13 +27,17 @@ python -m pytest pyrosim/tests -q
 python data/generate.py --out data/out
 export EMBERLINE_DATA="$PWD/data/out"
 
-# 5. run the analysis as it stands today — these two work; note what they print
-python analysis/utils/fire_stats.py
-python analysis/utils/make_figs.py
+# 5. run the toolkit's CLI — compute the burn-cluster stats into a fresh, versioned run dir
+python -m toolkit.cli --data data/out --out results/run01 --clusters
+
+# ...and confirm the frozen paper path still reproduces Table 2 (prints computed-vs-published deltas)
+python paper/run_stats.py
 ```
 
-If `fire_stats.py` ends with computed-vs-published deltas of zero, you're good: you
-just reproduced the paper's numbers. (Some of `analysis/` won't run. That's part of it.)
+The CLI writes sorted-key `cluster_stats.json` and an `invocation.json` receipt under
+`results/run01/` (add `--routes` and/or `--figs` for the other stages; `--help` lists every flag).
+If `paper/run_stats.py` ends with computed-vs-published deltas of zero, you're good: you
+just reproduced the paper's numbers.
 
 ## Start
 
@@ -50,7 +54,9 @@ docs/BACKLOG.md        the tickets (EB-01…EB-15), acceptance criteria, definit
 docs/milestones/       one brief per milestone — each works entirely without the tutor
 docs/companion/        the concept reference (open index.html in a browser; briefs link into it)
 pyrosim/               clean upstream package — read it, use it, don't refactor it
-analysis/              the mess. your weekend lives here
+paper/                 frozen reproduction path — notebook + the published numbers
+toolkit/               the reusable analysis code + its CLI (packaging still to come)
+tests/                 the regression suite — green = license to refactor
 data/generate.py       deterministic data generator (step 4 above)
 PROGRESS.md, logs/     the trail — the tutor maintains these with you
 ```
