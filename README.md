@@ -2,7 +2,7 @@
 
 # Emberline Bootcamp
 
-*A weekend refactoring bootcamp.*
+*A weekend refactoring bootcamp for one researcher.*
 
 You've inherited the analysis repo behind a published wildfire-spread paper. The numbers are
 right. The code is a mess, the familiar kind. Over one weekend (~11–13 focused hours,
