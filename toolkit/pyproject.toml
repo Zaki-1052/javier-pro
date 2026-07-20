@@ -1,0 +1,45 @@
+# toolkit/pyproject.toml — packaging for the Emberline analysis toolkit
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "emberline-toolkit"
+version = "0.1.0"
+description = "Reusable burn-cluster and evacuation-route analysis for pyrosim wildfire runs."
+requires-python = ">=3.10"
+license = { text = "BSD-3-Clause" }
+authors = [
+    { name = "The Emberline maintainers" },
+]
+keywords = ["wildfire", "clusters", "shortest-path", "evacuation", "research"]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = [
+    "numpy>=1.24",
+    "matplotlib>=3.6",
+    # pyrosim is the upstream simulator this toolkit analyses. It is not on an
+    # index; it is installed from the sibling checkout with `pip install -e ./pyrosim`
+    # (see the repo README, setup step 2), which satisfies this requirement.
+    "pyrosim",
+]
+
+[project.scripts]
+emberline = "toolkit.cli:main"
+
+# This pyproject.toml lives INSIDE the package directory (toolkit/), so the
+# project root pip installs is toolkit/ itself and the modules (cli.py, routes.py,
+# ...) sit at that root rather than under a nested toolkit/ folder. Map the
+# import name `toolkit` onto "." so `import toolkit.cli` resolves to ./cli.py and
+# the tree installs without being moved.
+[tool.setuptools]
+packages = ["toolkit"]
+
+[tool.setuptools.package-dir]
+toolkit = "."

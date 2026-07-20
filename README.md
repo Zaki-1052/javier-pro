@@ -16,9 +16,10 @@ and every move you make maps 1:1 onto a split you'll recognize.
 # 1. a fresh environment (conda or venv, python ≥ 3.10)
 conda create -n emberline python=3.12 -y && conda activate emberline
 
-# 2. the upstream simulator package (you will USE it, never refactor it)
+# 2. the upstream simulator package (you will USE it, never refactor it), then the toolkit itself
 pip install -e ./pyrosim
-pip install matplotlib pytest
+pip install pytest
+pip install -e ./toolkit   # the analysis toolkit, installable as of M5 — brings numpy + matplotlib and adds the `emberline` command
 
 # 3. trust, then verify
 python -m pytest pyrosim/tests -q
@@ -27,13 +28,20 @@ python -m pytest pyrosim/tests -q
 python data/generate.py --out data/out
 export EMBERLINE_DATA="$PWD/data/out"
 
-# 5. run the analysis as it stands today — these two work; note what they print
-python analysis/utils/fire_stats.py
-python analysis/utils/make_figs.py
+# 5. run the toolkit's CLI — compute the burn-cluster stats into a fresh, versioned run dir
+emberline --data data/out --out results/run01 --clusters
+
+# ...and confirm the frozen paper path still reproduces Table 2 (prints computed-vs-published deltas)
+python paper/run_stats.py
 ```
 
-If `fire_stats.py` ends with computed-vs-published deltas of zero, you're good: you
-just reproduced the paper's numbers. (Some of `analysis/` won't run. That's part of it.)
+`emberline` is the toolkit's console entry point, installed by `pip install -e ./toolkit` in step 2;
+once installed it runs from any directory, not just the repo root. The runner drives
+`pyrosim.run_pipeline`, so each stage writes its own `<stage>.json`: it produces sorted-key
+`clusters.json` plus an `invocation.json` receipt under `results/run01/` (add `--routes` for
+`routes.json` + `route_costs.npy`, `--figs` for `figs/`; `--help` lists every flag). If
+`paper/run_stats.py` ends with computed-vs-published deltas of zero, you're good: you just
+reproduced the paper's numbers.
 
 ## Start
 
@@ -50,7 +58,9 @@ docs/BACKLOG.md        the tickets (EB-01…EB-15), acceptance criteria, definit
 docs/milestones/       one brief per milestone — each works entirely without the tutor
 docs/companion/        the concept reference (open index.html in a browser; briefs link into it)
 pyrosim/               clean upstream package — read it, use it, don't refactor it
-analysis/              the mess. your weekend lives here
+paper/                 frozen reproduction path — notebook + the published numbers
+toolkit/               the reusable analysis package (installable; `emberline` CLI)
+tests/                 the regression suite — green = license to refactor
 data/generate.py       deterministic data generator (step 4 above)
 PROGRESS.md, logs/     the trail — the tutor maintains these with you
 ```
